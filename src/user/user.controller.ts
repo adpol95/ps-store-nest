@@ -7,12 +7,14 @@ import {
   Patch,
   Delete,
   UseGuards,
+  ForbiddenException,
 } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { UserService } from "./user.service";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
 import { JwtAuthGuard } from "src/auth/guards/jwt-auth/jwt-auth.guard";
+import { CurrentUser } from "src/common/decorators/current-user.decorator";
 @ApiTags("user")
 @Controller("user")
 export class UserController {
@@ -22,27 +24,50 @@ export class UserController {
   create(@Body() createUserDto: CreateUserDto) {
     return this.userService.create(createUserDto);
   }
+  @Get("me")
   @UseGuards(JwtAuthGuard)
-  @Get()
-  findAll() {
-    return this.userService.findAll();
+  getMe(@CurrentUser("id") userId: string) {
+    return this.userService.findOne(userId);
   }
 
+  @Patch("me")
   @UseGuards(JwtAuthGuard)
-  @Get(":id")
-  findOne(@Param("id") id: string) {
-    return this.userService.findOne(id);
+  updateMe(
+    @CurrentUser("id") currentUserId: string,
+    @Body() updateUserDto: UpdateUserDto,
+  ) {
+    return this.userService.update(currentUserId, updateUserDto);
   }
 
-  @UseGuards(JwtAuthGuard)
+  // @Get(":id")
+  // findOne(@Param("id") id: string) {
+  //   return this.userService.findOne(id);
+  // }
+
   @Patch(":id")
-  update(@Param("id") id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.userService.update(id, updateUserDto);
+  @UseGuards(JwtAuthGuard)
+  update(
+    @Param("id") targetId: string,
+    @CurrentUser("id") currentUserId: string,
+    @Body() updateUserDto: UpdateUserDto,
+  ) {
+    if (currentUserId !== targetId) {
+      throw new ForbiddenException();
+    }
+
+    return this.userService.update(targetId, updateUserDto);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Delete(":id")
-  remove(@Param("id") id: string) {
-    return this.userService.remove(id);
+  @UseGuards(JwtAuthGuard)
+  remove(
+    @Param("id") targetId: string,
+    @CurrentUser("id") currentUserId: string,
+  ) {
+    if (currentUserId !== targetId) {
+      throw new ForbiddenException();
+    }
+
+    return this.userService.remove(targetId);
   }
 }
