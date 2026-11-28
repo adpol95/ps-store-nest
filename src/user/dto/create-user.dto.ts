@@ -3,7 +3,6 @@ import {
   MinLength,
   IsDateString,
   IsOptional,
-  IsNumber,
   IsEmail,
 } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
@@ -16,7 +15,7 @@ export class CreateUserDto {
   })
   @IsString()
   @MinLength(3)
-  name: string;
+  name!: string;
 
   @ApiProperty({
     example: "password123",
@@ -25,7 +24,7 @@ export class CreateUserDto {
   })
   @IsString()
   @MinLength(8)
-  password: string;
+  password!: string;
 
   @ApiProperty({
     example: "2000-01-01T00:00:00.000Z",
@@ -33,7 +32,7 @@ export class CreateUserDto {
     required: true,
   })
   @IsDateString()
-  birthDay: Date;
+  birthDay!: Date;
 
   @ApiProperty({
     example: "https://example.com/avatar.jpg",
@@ -54,19 +53,10 @@ export class CreateUserDto {
   country?: string;
 
   @ApiProperty({
-    example: 100,
-    description: "Balance of the user",
-    required: false,
-  })
-  @IsNumber()
-  @IsOptional()
-  balance?: number;
-
-  @ApiProperty({
     example: "example@example.com",
     description: "Email of the user",
     required: true,
   })
   @IsEmail()
-  email: string;
+  email!: string;
 }

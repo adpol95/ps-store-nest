@@ -13,11 +13,15 @@ export class AuthService {
   ) {}
 
   async login(loginDto: LoginDto) {
-    const user = await this.prisma.user.findUniqueOrThrow({
+    const user = await this.prisma.user.findUnique({
       where: {
         name: loginDto.login,
       },
     });
+
+    if (!user) {
+      throw new UnauthorizedException("Неверный логин или пароль");
+    }
 
     const isPasswordMatched = await bcrypt.compare(
       loginDto.password,
@@ -25,7 +29,7 @@ export class AuthService {
     );
 
     if (!isPasswordMatched) {
-      throw new UnauthorizedException("Invalid password");
+      throw new UnauthorizedException("Неверный логин или пароль");
     }
 
     const payload = { name: user.name, id: user.id };
@@ -102,4 +106,12 @@ export class AuthService {
       refresh_token: newRefreshToken,
     };
   }
+
+  // TODO (Milestone 2): Implement POST /auth/register
+  // async register(createUserDto: CreateUserDto) {
+  //   1. Проверить, занят ли email или name
+  //   2. Создать пользователя (this.userService.create)
+  //   3. Сгенерировать токены и создать запись Session в базе
+  //   4. Вернуть { user, access_token, refresh_token }
+  // }
 }

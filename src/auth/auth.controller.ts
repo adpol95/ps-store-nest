@@ -25,7 +25,7 @@ export class AuthController {
       httpOnly: true,
       secure: true,
       sameSite: "strict",
-      maxAge: 5 * 1000, // 1 hour
+      maxAge: 15 * 60 * 1000, // 1 hour
     });
 
     res.cookie("refresh_token", tokens.refresh_token, {
