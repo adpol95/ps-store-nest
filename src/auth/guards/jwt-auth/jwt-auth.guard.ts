@@ -16,10 +16,27 @@ interface JwtPayload {
 export class JwtAuthGuard implements CanActivate {
   constructor(private readonly jwtService: JwtService) {}
 
-  async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest<Request>();
+  private extractToken(request: Request): string | undefined {
+    // 1. Проверяем cookie
+    if (request.cookies?.["access_token"]) {
+      return request.cookies["access_token"] as string;
+    }
 
-    const accessToken = request.cookies?.["access_token"] as string | undefined;
+    // 2. Проверяем header: Authorization: Bearer <token>
+    const authHeader = request.headers.authorization;
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      return authHeader.slice(7);
+    }
+
+    return undefined;
+  }
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context
+      .switchToHttp()
+      .getRequest<Request & { user?: JwtPayload }>();
+
+    const accessToken = this.extractToken(request);
 
     if (!accessToken) {
       throw new UnauthorizedException("No access token provided");
