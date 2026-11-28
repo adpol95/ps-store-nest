@@ -9,6 +9,7 @@ import {
 import { type Request, type Response } from "express";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
+import { RegisterDto } from "./dto/register.dto";
 
 @Controller("auth")
 export class AuthController {
@@ -53,7 +54,7 @@ export class AuthController {
       httpOnly: true,
       secure: true,
       sameSite: "strict",
-      maxAge: 60 * 60 * 1000, // 1 hour
+      maxAge: 15 * 60 * 1000, // 1 hour
     });
 
     res.cookie("refresh_token", tokens.refresh_token, {
@@ -62,5 +63,29 @@ export class AuthController {
       sameSite: "strict",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
+  }
+
+  @Post("register")
+  async register(
+    @Body() registerDto: RegisterDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const user = await this.authService.register(registerDto);
+
+    res.cookie("access_token", user.access_token, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "strict",
+      maxAge: 15 * 60 * 1000, // 1 hour
+    });
+
+    res.cookie("refresh_token", user.refresh_token, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    return user.user;
   }
 }

@@ -1,15 +1,22 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common";
+import { UserService } from "./../user/user.service";
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { PrismaService } from "src/prisma/prisma.service";
 import { LoginDto } from "./dto/login.dto";
 import bcrypt from "bcrypt";
 import { JwtService } from "@nestjs/jwt";
 import { Session } from "@prisma/client";
+import type { CreateUserDto } from "src/user/dto/create-user.dto";
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly userService: UserService,
   ) {}
 
   async login(loginDto: LoginDto) {
@@ -32,24 +39,9 @@ export class AuthService {
       throw new UnauthorizedException("Неверный логин или пароль");
     }
 
-    const payload = { name: user.name, id: user.id };
+    const tokens = await this.issueTokensAndSession(user);
 
-    const refreshToken = await this.jwtService.signAsync(payload, {
-      expiresIn: "7d",
-    });
-
-    await this.prisma.session.create({
-      data: {
-        userId: user.id,
-        tokenHash: await bcrypt.hash(refreshToken, 10),
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-      },
-    });
-
-    return {
-      access_token: await this.jwtService.signAsync(payload),
-      refresh_token: refreshToken,
-    };
+    return tokens;
   }
 
   async refresh(refreshToken: string) {
@@ -107,11 +99,45 @@ export class AuthService {
     };
   }
 
-  // TODO (Milestone 2): Implement POST /auth/register
-  // async register(createUserDto: CreateUserDto) {
-  //   1. Проверить, занят ли email или name
-  //   2. Создать пользователя (this.userService.create)
-  //   3. Сгенерировать токены и создать запись Session в базе
-  //   4. Вернуть { user, access_token, refresh_token }
-  // }
+  async register(createUserDto: CreateUserDto) {
+    const isUserExisted = await this.prisma.user.findFirst({
+      where: {
+        OR: [{ email: createUserDto.email }, { name: createUserDto.name }],
+      },
+      select: { id: true },
+    });
+
+    if (isUserExisted) {
+      throw new ConflictException(
+        "Пользователь с таким email или именем уже существует",
+      );
+    }
+    const user = await this.userService.create(createUserDto);
+
+    const tokens = await this.issueTokensAndSession(user);
+
+    return {
+      user,
+      ...tokens,
+    };
+  }
+
+  private async issueTokensAndSession(user: { id: string; name: string }) {
+    const payload = { id: user.id, name: user.name };
+    const access_token = await this.jwtService.signAsync(payload);
+
+    const refresh_token = await this.jwtService.signAsync(payload, {
+      expiresIn: "7d",
+    });
+
+    await this.prisma.session.create({
+      data: {
+        userId: user.id,
+        tokenHash: await bcrypt.hash(refresh_token, 10),
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      },
+    });
+
+    return { access_token, refresh_token };
+  }
 }
