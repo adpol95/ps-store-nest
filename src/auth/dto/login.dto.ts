@@ -9,7 +9,7 @@ export class LoginDto {
   })
   @IsString()
   @IsNotEmpty()
-  login: string;
+  login!: string;
 
   @ApiProperty({
     example: "password123",
@@ -18,5 +18,5 @@ export class LoginDto {
   })
   @IsString()
   @IsNotEmpty()
-  password: string;
+  password!: string;
 }

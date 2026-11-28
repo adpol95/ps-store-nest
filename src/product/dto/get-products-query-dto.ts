@@ -13,11 +13,11 @@ export class GetProductsQueryDto {
 
   @IsOptional()
   @IsString()
-  platform: string;
+  platform?: string;
 
   @IsOptional()
   @IsString()
-  search: string;
+  search?: string;
 
   @Type(() => Number)
   @IsOptional()
