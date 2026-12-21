@@ -1,6 +1,6 @@
 import { NewsCategory } from "@prisma/client";
 import { Type } from "class-transformer";
-import { IsEnum, IsInt, IsOptional, IsString, Min } from "class-validator";
+import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, Min } from "class-validator";
 
 export class GetNewsQueryDto {
   @IsOptional()
@@ -11,15 +11,14 @@ export class GetNewsQueryDto {
   @IsString()
   search?: string;
 
-  @Type(() => Number)
   @IsOptional()
-  @IsInt()
-  @Min(0)
-  skip?: number = 0;
+  @IsUUID()
+  cursor?: string;
 
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(1)
-  take?: number = 10;
+  @Max(50)
+  limit: number = 10;
 }
