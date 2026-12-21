@@ -18,9 +18,9 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "db:start": "wslc start ps_store_postgres",
-    "db:stop": "wslc stop ps_store_postgres",
-    "db:logs": "wslc logs -f ps_store_postgres"
+    "db:start": "docker compose up -d",
+    "db:stop": "docker compose down",
+    "db:logs": "docker compose logs -f db"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

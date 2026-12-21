@@ -31,6 +31,21 @@
 $ npm install
 ```
 
+## Database (PostgreSQL)
+
+Локальная БД запускается через Docker Compose ([docker-compose.yml](docker-compose.yml)):
+
+```bash
+# Запустить контейнер с PostgreSQL в фоне
+$ npm run db:start
+
+# Остановить контейнер
+$ npm run db:stop
+
+# Смотреть логи PostgreSQL
+$ npm run db:logs
+```
+
 ## Compile and run the project
 
 ```bash
