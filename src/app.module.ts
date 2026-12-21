@@ -7,8 +7,9 @@ import { AuthModule } from "./auth/auth.module";
 import { ConfigModule } from "@nestjs/config";
 import { APP_FILTER } from "@nestjs/core";
 import { PrismaClientExceptionFilter } from "./common/filters/prisma-client-exception.filter";
-import { ProductModule } from "./product/product.module";
+import { ProductsModule } from "./products/products.module";
 import { NewsModule } from "./news/news.module";
+import { FriendsModule } from './friends/friends.module';
 
 @Module({
   imports: [
@@ -16,8 +17,9 @@ import { NewsModule } from "./news/news.module";
     PrismaModule,
     UserModule,
     AuthModule,
-    ProductModule,
+    ProductsModule,
     NewsModule,
+    FriendsModule,
   ],
   controllers: [AppController],
   providers: [
