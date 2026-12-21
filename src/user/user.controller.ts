@@ -9,7 +9,7 @@ import {
   UseGuards,
   ForbiddenException,
 } from "@nestjs/common";
-import { ApiTags } from "@nestjs/swagger";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { UserService } from "./user.service";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
@@ -20,6 +20,11 @@ import { CurrentUser } from "src/common/decorators/current-user.decorator";
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
+  @ApiOperation({
+    summary: "[Admin] Создать пользователя",
+    description:
+      "Временная админская ручка (без выдачи токенов и сессии). Для обычной регистрации используйте POST /auth/register.",
+  })
   @Post()
   create(@Body() createUserDto: CreateUserDto) {
     return this.userService.create(createUserDto);

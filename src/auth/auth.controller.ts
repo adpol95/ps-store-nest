@@ -6,14 +6,28 @@ import {
   Res,
   UnauthorizedException,
 } from "@nestjs/common";
-import { type Request, type Response } from "express";
+import { CookieOptions, type Request, type Response } from "express";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
 import { RegisterDto } from "./dto/register.dto";
 
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService) { }
+  private readonly accessTokenCookieOptions: CookieOptions = {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    maxAge: 15 * 60 * 1000,
+  }
+  private readonly refreshTokenCookieOptions: CookieOptions = {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: `/${process.env.API_PREFIX ?? "v1"}/auth/refresh`,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  }
+
 
   @Post("login")
   async login(
@@ -22,19 +36,9 @@ export class AuthController {
   ) {
     const tokens = await this.authService.login(loginDto);
 
-    res.cookie("access_token", tokens.access_token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "strict",
-      maxAge: 15 * 60 * 1000, // 1 hour
-    });
+    res.cookie("access_token", tokens.access_token, this.accessTokenCookieOptions);
 
-    res.cookie("refresh_token", tokens.refresh_token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie("refresh_token", tokens.refresh_token, this.refreshTokenCookieOptions);
   }
 
   @Post("refresh")
@@ -50,19 +54,9 @@ export class AuthController {
 
     const tokens = await this.authService.refresh(refreshToken);
 
-    res.cookie("access_token", tokens.access_token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "strict",
-      maxAge: 15 * 60 * 1000, // 1 hour
-    });
+    res.cookie("access_token", tokens.access_token, this.accessTokenCookieOptions);
 
-    res.cookie("refresh_token", tokens.refresh_token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie("refresh_token", tokens.refresh_token, this.refreshTokenCookieOptions);
   }
 
   @Post("register")
@@ -72,19 +66,9 @@ export class AuthController {
   ) {
     const user = await this.authService.register(registerDto);
 
-    res.cookie("access_token", user.access_token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "strict",
-      maxAge: 15 * 60 * 1000, // 1 hour
-    });
+    res.cookie("access_token", user.access_token, this.accessTokenCookieOptions);
 
-    res.cookie("refresh_token", user.refresh_token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie("refresh_token", user.refresh_token, this.refreshTokenCookieOptions);
 
     return user.user;
   }

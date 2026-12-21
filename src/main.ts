@@ -22,16 +22,19 @@ async function bootstrap() {
       transform: true,
     }),
   );
+  app.setGlobalPrefix(`/${process.env.API_PREFIX ?? "v1"}`)
 
-  const config = new DocumentBuilder()
-    .setTitle("PS Store API")
-    .setDescription("API Documentation")
-    .setVersion("1.0")
-    .addTag("user")
-    .build();
+  if (process.env.NODE_ENV !== "production") {
+    const config = new DocumentBuilder()
+      .setTitle("PS Store API")
+      .setDescription("API Documentation")
+      .setVersion("1.0")
+      .addTag("user")
+      .build();
 
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup("api", app, document);
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup("api", app, document);
+  }
 
   await app.listen(process.env.PORT ?? 3000);
 }
