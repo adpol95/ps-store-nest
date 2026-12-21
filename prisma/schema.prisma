@@ -28,6 +28,12 @@ enum TransactionType {
   PURCHASE
 }
 
+enum Platform {
+  PS4
+  PS5
+  PS_VR2
+}
+
 enum NewsCategory {
   PS5
   PS4
@@ -87,7 +93,7 @@ model GameDetails {
   rating    Float
   ageRating String   @map("age_rating")
   genres    String[]
-  platforms String[]
+  platforms Platform[]
 
   // --- Связи (Relations) ---
   product Product @relation(fields: [productId], references: [id])
@@ -99,13 +105,14 @@ model Friendship {
   id         String           @id @default(uuid())
   senderId   String           @map("sender_id")
   receiverId String           @map("receiver_id")
-  status     FriendshipStatus
+  status     FriendshipStatus @default(PENDING)
   createdAt  DateTime         @default(now()) @map("created_at")
 
   // --- Связи (Relations) ---
-  sender   User @relation("Sender", fields: [senderId], references: [id])
-  receiver User @relation("Receiver", fields: [receiverId], references: [id])
+  sender   User @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
 
+  @@unique([senderId, receiverId])
   @@map("friendships")
 }
 
@@ -198,7 +205,7 @@ model News {
   authorName        String?      @map("author_name")
   authorDescription String?      @map("author_description")
   mainImgs          String[]     @map("main_imgs")
-  content           Json         // Данные статьи (параграфы, теги, ссылки) в формате JSON
+  content           Json // Данные статьи (параграфы, теги, ссылки) в формате JSON
   publishedAt       DateTime?    @map("published_at")
   createdAt         DateTime     @default(now()) @map("created_at")
   updatedAt         DateTime     @updatedAt @map("updated_at")
