@@ -6,10 +6,10 @@ import {
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { type Request } from "express";
+import { type JwtPayload } from "src/common/decorators/current-user.decorator";
 
-interface JwtPayload {
-  id: string;
-  name: string;
+interface AccessTokenPayload extends JwtPayload {
+  type?: "access" | "refresh";
 }
 
 @Injectable()
@@ -44,8 +44,13 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       const payload =
-        await this.jwtService.verifyAsync<JwtPayload>(accessToken);
-      request.user = payload;
+        await this.jwtService.verifyAsync<AccessTokenPayload>(accessToken);
+
+      if (payload.type !== "access") {
+        throw new UnauthorizedException("Invalid token type");
+      }
+
+      request.user = { id: payload.id, name: payload.name };
     } catch {
       throw new UnauthorizedException("Invalid or expired access token");
     }

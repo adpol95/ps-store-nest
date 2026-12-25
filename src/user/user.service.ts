@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { ConflictException, Injectable } from "@nestjs/common";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { PrismaService } from "src/prisma/prisma.service";
 import { UserEntity } from "./entities/user.entity";
@@ -10,6 +10,19 @@ export class UserService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(createUserDto: CreateUserDto) {
+    const isUserExisted = await this.prisma.user.findFirst({
+      where: {
+        OR: [{ email: createUserDto.email }, { name: createUserDto.name }],
+      },
+      select: { id: true },
+    });
+
+    if (isUserExisted) {
+      throw new ConflictException(
+        "Пользователь с таким email или именем уже существует",
+      );
+    }
+
     const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
     const res = await this.prisma.user.create({
       data: {
@@ -47,5 +60,16 @@ export class UserService {
   async remove(id: string) {
     const res = await this.prisma.user.delete({ where: { id } });
     return new UserEntity(res);
+  }
+
+  async findByNameForAuth(name: string) {
+    return this.prisma.user.findUnique({
+      where: { name },
+      select: {
+        id: true,
+        name: true,
+        password: true,
+      },
+    });
   }
 }
