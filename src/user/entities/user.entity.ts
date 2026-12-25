@@ -1,17 +1,25 @@
-import { Exclude } from "class-transformer";
+import { Exclude, Expose } from "class-transformer";
 
+@Exclude()
 export class UserEntity {
-  id!: string;
-  name!: string;
-  email!: string;
-  country?: string | null;
-  avatarUrl?: string | null;
-  birthDay!: Date;
-  balance!: number;
-  isOnline!: boolean;
-
-  @Exclude()
   password!: string;
+
+  @Expose()
+  id!: string;
+  @Expose()
+  name!: string;
+  @Expose()
+  email!: string;
+  @Expose()
+  country?: string | null;
+  @Expose()
+  avatarUrl?: string | null;
+  @Expose()
+  birthDay!: Date;
+  @Expose()
+  balance!: number;
+  @Expose()
+  isOnline!: boolean;
 
   constructor(partial: Partial<UserEntity>) {
     Object.assign(this, partial);
