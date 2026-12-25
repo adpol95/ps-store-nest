@@ -1,4 +1,4 @@
-import { ProductType } from "@prisma/client";
+import { Platform, ProductType } from "@prisma/client";
 import { Type } from "class-transformer";
 import { IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, Min } from "class-validator";
 
@@ -12,8 +12,8 @@ export class GetProductsQueryDto {
   genre?: string;
 
   @IsOptional()
-  @IsString()
-  platform?: string;
+  @IsEnum(Platform)
+  platform?: Platform;
 
   @IsOptional()
   @IsString()

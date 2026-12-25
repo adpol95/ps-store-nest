@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { PrismaClient, ProductType, NewsCategory } from "@prisma/client";
+import { PrismaClient, ProductType, NewsCategory, Platform } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 
@@ -19,7 +19,7 @@ const games = [
       rating: 4.9,
       ageRating: "18+",
       genres: ["Action", "Adventure"],
-      platforms: ["PS5", "PS4"],
+      platforms: [Platform.PS5, Platform.PS4],
     },
   },
   {
@@ -33,7 +33,7 @@ const games = [
       rating: 4.8,
       ageRating: "16+",
       genres: ["Action", "Open World"],
-      platforms: ["PS5"],
+      platforms: [Platform.PS5],
     },
   },
   {
@@ -47,7 +47,7 @@ const games = [
       rating: 4.7,
       ageRating: "18+",
       genres: ["Action", "Survival", "Horror"],
-      platforms: ["PS5"],
+      platforms: [Platform.PS5],
     },
   },
   {
@@ -61,7 +61,7 @@ const games = [
       rating: 4.9,
       ageRating: "16+",
       genres: ["RPG", "Action"],
-      platforms: ["PS5", "PS4"],
+      platforms: [Platform.PS5, Platform.PS4],
     },
   },
   {
@@ -75,7 +75,7 @@ const games = [
       rating: 4.9,
       ageRating: "7+",
       genres: ["Platformer", "Adventure"],
-      platforms: ["PS5"],
+      platforms: [Platform.PS5],
     },
   },
 ];
