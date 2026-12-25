@@ -9,7 +9,8 @@ import { APP_FILTER } from "@nestjs/core";
 import { PrismaClientExceptionFilter } from "./common/filters/prisma-client-exception.filter";
 import { ProductsModule } from "./products/products.module";
 import { NewsModule } from "./news/news.module";
-import { FriendsModule } from './friends/friends.module';
+import { FriendsModule } from "./friends/friends.module";
+import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter";
 
 @Module({
   imports: [
@@ -24,6 +25,10 @@ import { FriendsModule } from './friends/friends.module';
   controllers: [AppController],
   providers: [
     AppService,
+    {
+      provide: APP_FILTER,
+      useClass: AllExceptionsFilter,
+    },
     {
       provide: APP_FILTER,
       useClass: PrismaClientExceptionFilter,

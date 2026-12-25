@@ -3,12 +3,14 @@ import {
   Catch,
   ExceptionFilter,
   HttpStatus,
+  Logger,
 } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { Request, Response } from "express";
 
 @Catch(Prisma.PrismaClientKnownRequestError)
 export class PrismaClientExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(PrismaClientExceptionFilter.name);
   catch(exception: Prisma.PrismaClientKnownRequestError, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
@@ -30,6 +32,17 @@ export class PrismaClientExceptionFilter implements ExceptionFilter {
         });
         break;
       }
+      case "P2003": {
+        const status = HttpStatus.BAD_REQUEST;
+        response.status(status).json({
+          statusCode: status,
+          message: "Неверный формат входных данных",
+          error: "Bad Request",
+          timestamp: new Date().toISOString(),
+          path: request.url,
+        });
+        break;
+      }
       case "P2025": {
         const status = HttpStatus.NOT_FOUND;
         response.status(status).json({
@@ -43,9 +56,11 @@ export class PrismaClientExceptionFilter implements ExceptionFilter {
       }
       default: {
         const status = HttpStatus.INTERNAL_SERVER_ERROR;
+        this.logger.error(`Prisma error ${exception.code} on ${request.method} ${request.url}: ${exception.message}`,
+          exception.stack,);
         response.status(status).json({
           statusCode: status,
-          message: `Ошибка работы с базой данных (код: ${exception.code})`,
+          message: `Ошибка работы с базой данных`,
           error: "Internal Server Error",
           timestamp: new Date().toISOString(),
           path: request.url,
