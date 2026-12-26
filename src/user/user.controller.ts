@@ -6,7 +6,6 @@ import {
   Param,
   Patch,
   Delete,
-  UseGuards,
   ForbiddenException,
   ParseUUIDPipe,
 } from "@nestjs/common";
@@ -15,7 +14,6 @@ import { UserService } from "./user.service";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
 import { CurrentUser } from "src/common/decorators/current-user.decorator";
-import { JwtAuthGuard } from "src/token/guards/jwt-auth.guard";
 
 @ApiTags("user")
 @Controller("user")
@@ -32,13 +30,11 @@ export class UserController {
     return this.userService.create(createUserDto);
   }
   @Get("me")
-  @UseGuards(JwtAuthGuard)
   getMe(@CurrentUser("id") userId: string) {
     return this.userService.findOne(userId);
   }
 
   @Patch("me")
-  @UseGuards(JwtAuthGuard)
   updateMe(
     @CurrentUser("id") currentUserId: string,
     @Body() updateUserDto: UpdateUserDto,
@@ -52,7 +48,6 @@ export class UserController {
   // }
 
   @Patch(":id")
-  @UseGuards(JwtAuthGuard)
   update(
     @Param("id", ParseUUIDPipe) targetId: string,
     @CurrentUser("id") currentUserId: string,
@@ -66,7 +61,6 @@ export class UserController {
   }
 
   @Delete(":id")
-  @UseGuards(JwtAuthGuard)
   remove(
     @Param("id", ParseUUIDPipe) targetId: string,
     @CurrentUser("id") currentUserId: string,

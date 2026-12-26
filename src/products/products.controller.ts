@@ -1,7 +1,9 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query } from "@nestjs/common";
 import { ProductsService } from "./products.service";
 import { GetProductsQueryDto } from "./dto/get-products-query-dto";
+import { Public } from "src/common/decorators/public.decorator";
 
+@Public()
 @Controller("products")
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
