@@ -8,6 +8,7 @@ import {
   Delete,
   ForbiddenException,
   ParseUUIDPipe,
+  Header,
 } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { UserService } from "./user.service";
@@ -30,6 +31,7 @@ export class UserController {
     return this.userService.create(createUserDto);
   }
   @Get("me")
+  @Header("Cache-Control", "no-store")
   getMe(@CurrentUser("id") userId: string) {
     return this.userService.findOne(userId);
   }

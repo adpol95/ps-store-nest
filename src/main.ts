@@ -14,7 +14,7 @@ async function bootstrap() {
   app.enableCors({
     credentials: true,
     origin: ["http://localhost:3000", "http://localhost:8080"],
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   });
 
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
