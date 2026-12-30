@@ -20,7 +20,9 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "db:start": "docker compose up -d",
     "db:stop": "docker compose down",
-    "db:logs": "docker compose logs -f db"
+    "db:logs": "docker compose logs -f db",
+    "openapi:export": "npm run build && node -e \"process.env.NODE_PATH='./dist'; require('module').Module._initPaths(); require('./dist/src/openapi-export.js');\"",
+    "sdk:gen": "npm run openapi:export && npx openapi-typescript openapi.json -o src/sdk/schema.d.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
@@ -62,6 +64,7 @@
     "eslint-plugin-prettier": "^5.2.2",
     "globals": "^17.0.0",
     "jest": "^30.0.0",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.4.2",
     "prisma": "^7.10.1",
     "source-map-support": "^0.5.21",

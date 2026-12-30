@@ -1,10 +1,11 @@
 import { NestFactory, Reflector } from "@nestjs/core";
-import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { SwaggerModule } from "@nestjs/swagger";
 import { ClassSerializerInterceptor, ValidationPipe } from "@nestjs/common";
 import cookieParser from "cookie-parser";
 
 import { AppModule } from "./app.module";
 import { requestIdMiddleware } from "./common/middleware/request-id.middleware";
+import { createOpenApiDocument } from "./openapi.config";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -28,14 +29,7 @@ async function bootstrap() {
   app.setGlobalPrefix(`/${process.env.API_PREFIX ?? "v1"}`);
 
   if (process.env.NODE_ENV !== "production") {
-    const config = new DocumentBuilder()
-      .setTitle("PS Store API")
-      .setDescription("API Documentation")
-      .setVersion("1.0")
-      .addTag("user")
-      .build();
-
-    const document = SwaggerModule.createDocument(app, config);
+    const document = createOpenApiDocument(app);
     SwaggerModule.setup("api", app, document);
   }
 
