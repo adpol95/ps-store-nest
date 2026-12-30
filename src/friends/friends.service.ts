@@ -9,7 +9,7 @@ export class FriendsService {
   }
 
   findAll() {
-    return `This action returns all friends`;
+    return "This action returns all friends";
   }
 
   findOne(id: number) {

@@ -56,11 +56,13 @@ export class PrismaClientExceptionFilter implements ExceptionFilter {
       }
       default: {
         const status = HttpStatus.INTERNAL_SERVER_ERROR;
-        this.logger.error(`Prisma error ${exception.code} on ${request.method} ${request.url}: ${exception.message}`,
-          exception.stack,);
+        this.logger.error(
+          `Prisma error ${exception.code} on ${request.method} ${request.url}: ${exception.message}`,
+          exception.stack,
+        );
         response.status(status).json({
           statusCode: status,
-          message: `Ошибка работы с базой данных`,
+          message: "Ошибка работы с базой данных",
           error: "Internal Server Error",
           timestamp: new Date().toISOString(),
           path: request.url,
