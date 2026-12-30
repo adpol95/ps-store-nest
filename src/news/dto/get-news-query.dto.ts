@@ -1,8 +1,18 @@
+import { ApiPropertyOptional } from "@nestjs/swagger";
 import { NewsCategory } from "@prisma/client";
 import { Type } from "class-transformer";
-import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, Min } from "class-validator";
+import {
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  Min,
+} from "class-validator";
 
 export class GetNewsQueryDto {
+  @ApiPropertyOptional({ enum: NewsCategory, enumName: "NewsCategory" })
   @IsOptional()
   @IsEnum(NewsCategory)
   category?: NewsCategory;

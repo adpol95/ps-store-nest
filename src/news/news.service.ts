@@ -1,13 +1,25 @@
 import { Injectable } from "@nestjs/common";
-import { Prisma } from "@prisma/client";
+import { News, Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { GetNewsQueryDto } from "./dto/get-news-query.dto";
+import { NewsEntity, PaginatedNewsResponseDto } from "./entities/news.entity";
 
 @Injectable()
 export class NewsService {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
-  async findAll(query: GetNewsQueryDto) {
+  private isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+  }
+
+  private toEntity(row: News): NewsEntity {
+    return new NewsEntity({
+      ...row,
+      content: this.isRecord(row.content) ? row.content : {},
+    });
+  }
+
+  async findAll(query: GetNewsQueryDto): Promise<PaginatedNewsResponseDto> {
     const where: Prisma.NewsWhereInput = {};
 
     if (query.category) {
@@ -34,15 +46,18 @@ export class NewsService {
     });
 
     const hasMore = rows.length > limit;
-    const items = hasMore ? rows.slice(0, limit) : rows;
-    const nextCursor = hasMore ? items[items.length - 1].id : null;
+    const rawItems = hasMore ? rows.slice(0, limit) : rows;
+    const nextCursor = hasMore ? rawItems[rawItems.length - 1].id : null;
+    const items = rawItems.map((row) => this.toEntity(row));
 
     return { items, meta: { nextCursor, hasMore, limit } };
   }
 
-  findOne(id: string) {
-    return this.prisma.news.findUniqueOrThrow({
+  async findOne(id: string): Promise<NewsEntity> {
+    const row = await this.prisma.news.findUniqueOrThrow({
       where: { id },
     });
+
+    return this.toEntity(row);
   }
 }
