@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
-import { GetProductsQueryDto } from "./dto/get-products-query-dto";
+import { GetProductsQueryDto } from "./dto/get-products-query.dto";
 import { PrismaService } from "../prisma/prisma.service";
 import { Prisma } from "@prisma/client";
 
 @Injectable()
 export class ProductsService {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   async findOne(id: string) {
     const product = await this.prisma.product.findUniqueOrThrow({
@@ -54,18 +54,19 @@ export class ProductsService {
       where.gameDetails = gameDetailsWhere;
     }
 
-
     const [items, count] = await Promise.all([
       this.prisma.product.findMany({
         where,
         orderBy: [{ [sortBy]: order }, { id: "asc" }],
         take: limit,
-        skip
+        skip,
       }),
-      this.prisma.product.count({ where })
+      this.prisma.product.count({ where }),
     ]);
 
-    return { items, meta: { total: count, page, limit, totalPages: Math.ceil(count / limit) } };
+    return {
+      items,
+      meta: { total: count, page, limit, totalPages: Math.ceil(count / limit) },
+    };
   }
-
 }
