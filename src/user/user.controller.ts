@@ -15,6 +15,7 @@ import { UserService } from "./user.service";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
 import { CurrentUser } from "src/common/decorators/current-user.decorator";
+import { UserEntity } from "./entities/user.entity";
 
 @ApiTags("user")
 @Controller("user")
@@ -32,7 +33,10 @@ export class UserController {
   }
   @Get("me")
   @Header("Cache-Control", "no-store")
-  getMe(@CurrentUser("id") userId: string) {
+  getMe(
+    @CurrentUser("id")
+    userId: string,
+  ): Promise<UserEntity> {
     return this.userService.findOne(userId);
   }
 
@@ -40,14 +44,9 @@ export class UserController {
   updateMe(
     @CurrentUser("id") currentUserId: string,
     @Body() updateUserDto: UpdateUserDto,
-  ) {
+  ): Promise<UserEntity> {
     return this.userService.update(currentUserId, updateUserDto);
   }
-
-  // @Get(":id")
-  // findOne(@Param("id") id: string) {
-  //   return this.userService.findOne(id);
-  // }
 
   @Patch(":id")
   update(

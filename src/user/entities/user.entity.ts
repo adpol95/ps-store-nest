@@ -1,7 +1,9 @@
+import { ApiHideProperty } from "@nestjs/swagger";
 import { Exclude, Expose } from "class-transformer";
 
 @Exclude()
 export class UserEntity {
+  @ApiHideProperty()
   password!: string;
 
   @Expose()

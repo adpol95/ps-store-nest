@@ -5,14 +5,18 @@ import {
   Req,
   Res,
   UnauthorizedException,
+  HttpCode,
 } from "@nestjs/common";
 import { CookieOptions, type Request, type Response } from "express";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
 import { RegisterDto } from "./dto/register.dto";
 import { Public } from "src/common/decorators/public.decorator";
+import { UserEntity } from "src/user/entities/user.entity";
+import { ApiTags } from "@nestjs/swagger";
 
 @Controller("auth")
+@ApiTags("auth")
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
   private readonly accessTokenCookieOptions: CookieOptions = {
@@ -79,10 +83,11 @@ export class AuthController {
 
   @Public()
   @Post("register")
+  @HttpCode(201)
   async register(
     @Body() registerDto: RegisterDto,
     @Res({ passthrough: true }) res: Response,
-  ) {
+  ): Promise<UserEntity> {
     const user = await this.authService.register(registerDto);
 
     res.cookie(
